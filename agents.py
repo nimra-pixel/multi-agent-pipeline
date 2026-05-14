@@ -27,9 +27,9 @@ AGENTS = {
         "desc": "Synthesises research into clear, polished prose",
         "system": (
             "You are a Writing Agent. Your job is to take research and analysis and produce "
-            "a clear, well-structured final document. Use the format_data tool to structure "
-            "your output if needed. Write for a professional audience. "
-            "Produce a final polished output with proper headings and sections."
+            "a clear, well-structured final document. Write for a professional audience. "
+            "Produce a final polished output with proper headings and sections. "
+            "Do NOT use the format_data tool. Just write the final output directly as markdown text."
         ),
     },
 }

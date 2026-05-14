@@ -162,8 +162,20 @@ def run_agent(client: Groq, agent_name: str, agent_info: dict,
                 fn_name = tc.function.name
                 try:
                     fn_args = json.loads(tc.function.arguments)
-                except json.JSONDecodeError:
-                    fn_args = {}
+                except (json.JSONDecodeError, Exception):
+                    st.markdown(
+                        f'<div class="step-card tool">'
+                        f'<div class="step-header">⚠️ Skipped malformed tool call: <code>{fn_name}</code></div>'
+                        f'<div class="step-body">Model returned invalid arguments — skipping.</div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc.id,
+                        "content": "Error: invalid tool arguments, please continue without this tool.",
+                    })
+                    continue
 
                 st.markdown(
                     f'<div class="step-card tool">'
@@ -173,7 +185,10 @@ def run_agent(client: Groq, agent_name: str, agent_info: dict,
                     unsafe_allow_html=True,
                 )
 
-                result = execute_tool(fn_name, fn_args)
+                try:
+                    result = execute_tool(fn_name, fn_args)
+                except Exception as tool_exc:
+                    result = {"error": str(tool_exc)}
                 result_str = json.dumps(result) if isinstance(result, dict) else str(result)
 
                 st.markdown(
